@@ -1,12 +1,12 @@
 # FocusUp — Decision Log
 
-Last updated: 2 October 2026 · From a grill session with the founder.
+Last updated: 27 November 2026 (re-plan, W5–W7) · First written 2 October 2026 from a grill session with the founder.
 
 ## How to read this
 
 | Document | Role |
 |---|---|
-| `docs/SPEC.md` (v1.1, 2 Oct 2026) | Product truth: what to build and why. Already includes every decision below. `docs/FocusUp_SPEC_v1.1.docx` is the Word export of the same text |
+| `docs/SPEC.md` (v1.2, 27 Nov 2026) | Product truth: what to build and why. Already includes every decision below. `docs/FocusUp_SPEC_v1.1.docx` is the Word export of v1.1 (not regenerated for v1.2) |
 | **This file** | Why each v1.1 change was made. If the spec and this file ever disagree, the newest entry wins and the spec gets updated |
 | `AGENTS.md` | Code rules: how to build it |
 | `plan/prd-phase-*.json`, `tasks/phase0` | **Retired.** April task lists (Cal.com era, statuses never updated). Kept for history only |
@@ -84,8 +84,16 @@ reminders, dashboard, admin panel and analytics events.
 |---|---|---|
 | W1 | Branches | `master` is always deployable. One short branch per change (`feat/…`, `fix/…`, `docs/…`), merged into `master` by PR. The old stacked branches were all contained in `master` on 2 Oct 2026 |
 | W2 | Build order | Foundation first (see below) |
-| W3 | Closed beta | **Friday 20 November 2026.** No payments, invited users only (NTI + friends) |
-| W4 | Beta success | Checked mid-December: ≥ 80% of bookings get a partner · ≥ 95% of sessions connect video within 10 s · ≥ 40% of beta users book a 2nd session within 7 days |
+| W3 | Closed beta | **Monday 11 January 2027** (was Friday 20 November 2026, see W5). No payments, invited users only (NTI + friends) |
+| W4 | Beta success | Checked at the beta review (around 12 February 2027): ≥ 80% of bookings get a partner · ≥ 95% of sessions connect video within 10 s · ≥ 40% of beta users book a 2nd session within 7 days |
+
+### Re-plan (27 Nov 2026)
+
+| # | Area | Decision | Overrides |
+|---|---|---|---|
+| W5 | Beta date | Moved to **Monday 11 January 2027**. On 20 November the room screen, background jobs, notifications, the production server, the admin panel, legal pages and analytics were still missing (nothing was committed after 3 October). The new date leaves room for the server, network tests and a friends-only week after the holidays. The phases and their targets are in `docs/SPEC.md` §13 | W3, spec #44 |
+| W6 | Delivery | The remaining phases run as parallel Claude Code sessions. Each gets its own git worktree and branch, dev database, test database (`INTEGRATION_DB_NAME`), ports and list of files it owns. A phase is done when type checks, unit tests and integration tests pass and it is one PR to `master`. One session coordinates and checks each PR; the founder merges them on GitHub with a merge commit (not squash), so branches built on top of an open PR stay clean | — |
+| W7 | Translations | v1 is not built i18n-ready (founder). Arabic in v2 means a pass over every screen | Spec §3.2 [R] "build v1 i18n-ready" |
 
 ### Session room (3 Oct 2026)
 
@@ -120,7 +128,9 @@ Better Auth. LiveKit runs as its own Compose project so app deploys never restar
 cut live sessions. `infrastructure/livekit/livekit.yaml` must move from the dev key and
 `use_external_ip: false` / TURN disabled to real keys from env, external IP, and TURN on.
 
-## Build order to the beta
+## Build order to the beta (October plan)
+
+Superseded on 27 November 2026 by the phases in `docs/SPEC.md` §13 (W5). Kept for history.
 
 | Weeks | Dates | Work |
 |---|---|---|
@@ -134,7 +144,7 @@ cut live sessions. `infrastructure/livekit/livekit.yaml` must move from the dev 
 
 | Question | Needed by |
 |---|---|
-| Server provider + region, and the domain name | ~9 Nov (beta needs a live server) |
+| Server provider + region, and the domain name | ~11 Dec (the server goes live by 23 Dec, SPEC §13) |
 | Backups (T11) | Before beta invites |
 | Resend account + sending domain (T14); needed so verification and reset emails reach beta users | Before beta invites |
 | Google OAuth credentials (create the client in Google Cloud Console) to test Google sign-in end to end | Before beta |

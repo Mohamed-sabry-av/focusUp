@@ -1,8 +1,8 @@
 # FocusUp — Product & Technical Spec (MVP v1.1)
 
-Working name · Version 1.1 · 2 October 2026 · Supersedes v1 (1 October 2026)
+Working name · Version 1.2 · 27 November 2026 · Supersedes v1.1 (2 October 2026)
 
-Items changed in v1.1 are marked **[v1.1]**. The reasons are logged in `docs/DECISIONS.md`.
+Items changed in v1.1 are marked **[v1.1]**, and in v1.2 **[v1.2]**. The reasons are logged in `docs/DECISIONS.md`.
 
 ## 0. Summary (read this first)
 
@@ -12,7 +12,7 @@ Items changed in v1.1 are marked **[v1.1]**. The reasons are logged in `docs/DEC
 - **MVP shape:** web only, English UI, scheduled booking only, 1:1 only. **[v1.1]** Built on the existing focusUp repo: Next.js 16 + Express REST (`apps/api`) + Prisma + PostgreSQL 17 + self-hosted LiveKit, all on one server with one domain. No Redis.
 - **Success at 3 months after launch:** 100 weekly active users (WAU = users who completed ≥ 1 session that week).
 - **Owner & capacity:** solo founder, 20+ hours/week, infra budget < $50/month.
-- **Timeline [v1.1]:** closed beta (no payments) on **Friday 20 November 2026**. Payments and hardening follow; public launch date decided after the mid-December beta review.
+- **Timeline [v1.2]:** closed beta (no payments) on **Monday 11 January 2027** (moved from Friday 20 November 2026, see §13). Payments and hardening are built during the beta; the public launch date is decided at the beta review, around 12 February 2027.
 
 Legend used in this doc:
 
@@ -69,8 +69,9 @@ Legend used in this doc:
 | 41 | Background jobs | **[v1.1]** pg-boss (job queue stored in Postgres). No Redis. A reconcile step re-creates any missing job at startup and every 15 minutes | [D] |
 | 42 | Realtime | **[v1.1]** socket.io + Web Push (replaces polling) | [D] |
 | 43 | Backups | **[v1.1]** Not now. Revisit before beta invites | [OPEN] |
-| 44 | Closed beta | **[v1.1]** Friday 20 November 2026, no payments | [D] |
+| 44 | Closed beta | **[v1.2]** Monday 11 January 2027 (was Friday 20 November 2026), no payments | [D] |
 | 45 | Beta success | **[v1.1]** See §11.1 | [D] |
+| 46 | Translations | **[v1.2]** v1 is not built i18n-ready; Arabic (v2) will need a pass over every screen | [D] |
 
 ## 2. Users & core use cases
 
@@ -121,7 +122,7 @@ Legend used in this doc:
 
 ### 3.2 Not in MVP (v2+)
 
-- Arabic UI (RTL). Build v1 i18n-ready [R].
+- Arabic UI (RTL). **[v1.2]** v1 is not built i18n-ready (decision 46), so Arabic means a pass over every screen.
 - Public profile page.
 - Instant "Focus Now" matching.
 - Group sessions.
@@ -297,7 +298,7 @@ Name, photo, **[v1.1]** hide my photo, **[v1.1]** Data saver, timezone, notifica
 | Analytics | [R] PostHog (free tier) | |
 | Errors | [R] Sentry (free tier) | |
 
-Removed from v1: Vercel, Railway, Supabase, LiveKit Cloud, polling-only realtime (pg-boss is kept). Removed earlier: Cal.com, Stripe. To be removed from the repo: Redis and BullMQ (the current workers in `apps/api/src/queues` and `apps/api/src/workers` are replaced by pg-boss in week 6). Removed from the repo: the oRPC scaffold (`apps/server`, `packages/api`) and the empty `packages/db`.
+Removed from v1: Vercel, Railway, Supabase, LiveKit Cloud, polling-only realtime (pg-boss is kept). Removed earlier: Cal.com, Stripe. To be removed from the repo: Redis and BullMQ (the current workers in `apps/api/src/queues` and `apps/api/src/workers` are replaced by pg-boss in phase 2, §13). Removed from the repo: the oRPC scaffold (`apps/server`, `packages/api`) and the empty `packages/db`.
 
 ### 9.2 Deployment (one server)
 
@@ -427,7 +428,7 @@ Track events: signup_completed, booking_created, match_found, session_joined, se
 
 ### 11.1 Closed beta success [v1.1]
 
-Checked in mid-December 2026:
+**[v1.2]** Checked at the beta review, around 12 February 2027:
 
 | Signal | Target |
 |---|---|
@@ -450,29 +451,37 @@ Checked in mid-December 2026:
 | Egypt data protection law (compliance from Oct 2026) | Fines | Arabic + English consent, privacy policy, data export and deletion, data-transfer consent (server outside Egypt) |
 | Brand: "Focusmate"-like names | Trademark | Pick a distinct name (decision 1) |
 
-## 13. Milestones [v1.1]
+## 13. Milestones [v1.2]
 
-| Weeks | Dates | Milestone | Done when |
-|---|---|---|---|
-| 1 | 5–9 Oct | Cleanup + auth | One backend, baseline migration, shared API contracts, type checks for api + web. Better Auth: email + Google, verification and reset through Resend |
-| 2–3 | 12–23 Oct | Booking + matching v2 | New schema (preferences, Favorite, Strike, SessionTask, Notification, PushSubscription), matching per §5, calendar with booked people |
-| 4–5 | 26 Oct–6 Nov | Session room | Dynamic video + Data saver, goal/check-out, chat, tasks, screen share, report & block, LiveKit webhooks, reconnect, rematch T+1 / solo T+3 |
-| 6 | 9–13 Nov | Jobs + notifications + server | pg-boss replaces BullMQ (Redis removed). Reminders (email + .ics + push), T-10 relax, no-show T+5, strikes. Server and domain live |
-| 7 | 16–20 Nov | Dashboard + admin → beta | Stats, streak, history, admin reports queue, analytics events, network tests. **Closed beta Friday 20 Nov** |
-| After beta | From 23 Nov | Launch work | Payments (card + Paymob) and quota enforcement, fixes from beta, legal review. Public launch date set after the mid-December review |
+Re-planned on 27 November 2026. Cleanup, auth, booking + matching v2, the room backend and My sessions were built on 2–3 October. The 20 November beta date passed with the room screen, jobs, notifications, the production server, the admin panel, legal pages and analytics still to build.
+
+The remaining phases run in parallel where their files don't overlap. Each one runs in its own Claude Code session and git worktree, with its own dev database, test database and ports, and lands as one PR that the founder merges (`docs/DECISIONS.md` W5–W7).
+
+| Phase | Work | Target |
+|---|---|---|
+| Done | Cleanup + auth, booking + matching v2, room backend, My sessions (2–3 Oct) | Built |
+| 0 | Merge the built branches into `master`, per-session test databases, this re-plan | Tue 1 Dec |
+| 1 | Session room screen: pre-join, server-driven phases, dynamic video + Data saver, goal / tasks / check-out, chat, opt-in screen share, keep going, report & leave, rematch T+1 / solo T+3 | Fri 11 Dec |
+| 2 | Jobs + notifications: pg-boss replaces BullMQ (Redis removed); reminders (email + .ics + Web Push), no-show T+5, session close, reconcile; in-app notifications | Fri 18 Dec |
+| 3 | Production: Dockerfiles, compose, Caddy (TURN/TLS on 443), LiveKit production config, backups, CI and deploy. Server and domain live once the founder picks the name, domain and provider | Code Fri 11 Dec · live Wed 23 Dec |
+| 4 | Beta readiness: admin panel + report auto-suspend; account deletion, history, legal pages, analytics + error tracking; network tests on Vodafone, Orange, e& and WE; one friends-only week on production | Fri 8 Jan |
+| 5 | **Closed beta from Monday 11 January 2027**: no payments, invited users (NTI + friends) in waves, peak hours first. Review around 12 February against §11.1 | Review ~12 Feb |
+| 6 | Launch work during the beta: payments (card + Paymob) and quota enforcement, legal review, minors policy, hardening | Before launch |
+| 7 | Public launch; the date is set at the beta review (Ramadan 2027 runs roughly 8 Feb – 9 Mar) | 100 WAU three months after launch |
+| 8 | v2 (§3.2) | After launch |
 
 ## 14. Open questions
 
 | Question | Needed by |
 |---|---|
-| Server provider + region, and the domain | ~9 November (beta needs a live server) |
+| Server provider + region, and the domain | **[v1.2]** ~Fri 11 December (the server goes live by 23 December, §13) |
 | Backups (decision 43) | Before beta invites |
 | Product name | Before buying the domain |
 | Subscription price (and whether to price per country) | Before payments work |
 | International card provider (Paymob international vs Paddle/Lemon Squeezy vs other) | Before payments work |
 | Desk/Walk: soft preference or hard filter? (assumed soft) | Week 2 |
 | SessionStatus / PlanTier enum changes for the new data model | Week 2 |
-| **[v1.1]** Confirm pg-boss runs under Bun; otherwise run the worker container on Node | Week 6 |
+| **[v1.1]** Confirm pg-boss runs under Bun; otherwise run the worker container on Node | Phase 2 |
 | Minors policy | Before partnerships, app stores, public launch |
 | What exactly NTI / ITIDA provide in the partnership (users, funding, branding) and what they get | Before beta invites |
 | Chat retention: keep "not stored" or store for X days for safety? | Before beta |
@@ -486,3 +495,4 @@ Checked in mid-December 2026:
 | 1.0 | 1 Oct 2026 | First spec from the founder's grill session |
 | 1.1 | 2 Oct 2026 | Focusmate experience (camera and Quiet as soft preferences with badges, booked people on calendar, lock at booking, rematch T+1 / solo T+3); sign-in = email + Google only; one-server hosting; REST-only backend, Better Auth, pg-boss (no Redis), socket.io; dynamic video up to 720p with Data saver; beta date and success criteria. Details in `docs/DECISIONS.md` |
 | 1.1.1 | 3 Oct 2026 | Room details: keep going +15 min per person, voice notes moved to v2, re-match pairs two lonely people, report text is plain text. See `docs/DECISIONS.md` R1-R11 |
+| 1.2 | 27 Nov 2026 | Beta moved to Monday 11 January 2027; milestones re-planned as phases 0–8, run in parallel sessions (§13); v1 is not built i18n-ready (decision 46). See `docs/DECISIONS.md` W5–W7. The Word export is still v1.1 |
