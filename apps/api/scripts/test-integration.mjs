@@ -1,5 +1,8 @@
 // Prepares a real test database, then runs the integration tests against it.
 //   bun run test:integration
+// Work running in parallel (one git worktree per change) picks its own database so the runs
+// never wipe each other's data:
+//   INTEGRATION_DB_NAME=focusup_test_room bun run test:integration
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -13,7 +16,15 @@ const root = path.join(here, "../../..");
 dotenv.config({ path: path.join(root, "apps/api/.env") });
 dotenv.config({ path: path.join(root, ".env") });
 
-const TEST_DB_NAME = "focusup_test";
+const TEST_DB_NAME = process.env.INTEGRATION_DB_NAME || "focusup_test";
+
+// The name is used in CREATE DATABASE, so only a plain lowercase identifier is accepted.
+if (!/^[a-z][a-z0-9_]{0,62}$/.test(TEST_DB_NAME)) {
+  console.error(
+    `INTEGRATION_DB_NAME must be lowercase letters, digits and underscores, starting with a letter (got "${TEST_DB_NAME}").`,
+  );
+  process.exit(1);
+}
 
 if (!process.env.DATABASE_URL) {
   console.error("DATABASE_URL is not set (expected in apps/api/.env).");
@@ -22,6 +33,12 @@ if (!process.env.DATABASE_URL) {
 
 // Same server as development, different database.
 const devUrl = new URL(process.env.DATABASE_URL);
+if (devUrl.pathname === `/${TEST_DB_NAME}`) {
+  console.error(
+    `INTEGRATION_DB_NAME is the development database (${TEST_DB_NAME}); the tests would overwrite its data.`,
+  );
+  process.exit(1);
+}
 const testUrl = new URL(devUrl.toString());
 testUrl.pathname = `/${TEST_DB_NAME}`;
 

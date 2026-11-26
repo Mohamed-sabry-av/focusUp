@@ -60,7 +60,7 @@ Users must verify their email before they can book or join a session.
 | `bun run dev` | Start api and web |
 | `bun run check-types` | Type-check every package |
 | `bun run test` | Run the unit tests (no database needed) |
-| `bun run test:integration` | Run the auth flows against a real Postgres (creates a `focusup_test` database; Docker Postgres must be running) |
+| `bun run test:integration` | Run the integration tests against a real Postgres (creates a `focusup_test` database; Docker Postgres must be running). Set `INTEGRATION_DB_NAME` to use another database, so runs in parallel worktrees don't collide |
 | `bun run db:migrate` | Create/apply a migration in development |
 | `bun run db:deploy` | Apply existing migrations (production) |
 | `bun run db:generate` | Regenerate the Prisma client |

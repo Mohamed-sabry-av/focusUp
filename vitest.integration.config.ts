@@ -2,7 +2,8 @@ import { defineConfig } from "vitest/config";
 
 /**
  * Integration tests run against a real Postgres (see apps/api/scripts/test-integration.mjs,
- * which creates and migrates the focusup_test database first). Run with:
+ * which creates and migrates the test database first: `INTEGRATION_DB_NAME`, default
+ * focusup_test). Run with:
  *
  *   bun run test:integration
  *
